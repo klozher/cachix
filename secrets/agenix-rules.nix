@@ -36,4 +36,8 @@ in
         publicKeys = all_keys;
         armor = true;
     };
+    "obsidian-nutstore-sync.age" = {
+        publicKeys = all_keys;
+        armor = true;
+    };
 }
