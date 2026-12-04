@@ -6,6 +6,8 @@ in {
         enable = lib.mkEnableOption "Enable AI Tools";
     };
     config = lib.mkIf cfg.enable {
+        nixpkgs.overlays = [ inputs.llm-agents.overlays.shared-nixpkgs ];
+        environment.systemPackages = [ pkgs.llm-agents.workbuddy ];
         services.searx = {
             enable = true;
             settings = {

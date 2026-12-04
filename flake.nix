@@ -11,6 +11,7 @@
         nixvim.url = "github:nix-community/nixvim";
         nixpkgs-xr.url = "github:nix-community/nixpkgs-xr";
         obsidian-extensions.url = "github:karaolidis/nix-obsidian-extensions";
+        llm-agents.url = "github:numtide/llm-agents.nix/pull/11101/head";
 
         # make inputs that depend on other inputs use this flake's version
         home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -31,6 +32,10 @@
         nixpkgs-xr.inputs.systems.follows = "systems";
 
         obsidian-extensions.inputs.nixpkgs.follows = "nixpkgs";
+
+        llm-agents.inputs.nixpkgs.follows = "nixpkgs";
+        llm-agents.inputs.systems.follows = "systems";
+        llm-agents.inputs.flake-parts.follows = "flake-parts";
     };
 
     outputs = { self, nixpkgs, flake-parts, systems, ... }@inputs:
