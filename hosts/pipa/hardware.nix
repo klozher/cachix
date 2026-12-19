@@ -10,10 +10,12 @@
 
     ## use the latest kernel nixos supports, patched with the xiaomi pipa patches
     ## (moved from packages/linux-pipa.nix; patches from postmarketOS pmaports,
-    ##  ./patches/ holds copies adapted for the current latest kernel 7.3:
+    ##  ./patches/ holds copies adapted for the current latest kernel 7.3.9:
     ##  0001 keeps the upstream pipa.dts and the usb_1_qmpphy supply fix,
-    ##  0006 drops the dsc_slice_per_pkt usage removed upstream,
-    ##  pmaports 0005 is skipped entirely: DSC slice-per-packet is in 7.3)
+    ##  0006 drops the dsc_slice_per_pkt usage removed upstream and sets the
+    ##  MIPI_DSI_MODE_DSC_ALL_SLICES_IN_PKT flag instead,
+    ##  pmaports 0005 and 0011 are skipped entirely: DSC slice-per-packet
+    ##  and the q6afe clk vote fix are already in 7.3.9)
     boot.kernelPackages = pkgs.linuxPackages_latest;
     boot.kernelPatches = [
         {
@@ -63,10 +65,8 @@
             name = "asoc-codecs-aw88261-pipa-hacks";
             patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0010-HACK-ASoC-codecs-aw88261-add-xiaomi-pipa-hacks.patch";
         }
-        {
-            name = "asoc-q6afe-fix-clk-vote-response";
-            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0011-FROMLIST-ASoC-qcom-qdsp6-q6afe-fix-clk-vote-response.patch";
-        }
+        ## 0011 (q6afe fix clk vote response) was backported upstream:
+        ## linux 7.3.9 already contains it, applying it again fails
         {
             name = "asoc-q6afe-pretend-AFE-vote";
             patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0012-HACK-ASoC-qcom-qdsp6-q6afe-pretend-the-AFE-vote-didn.patch";
