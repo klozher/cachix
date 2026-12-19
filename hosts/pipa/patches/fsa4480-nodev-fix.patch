@@ -1,0 +1,11 @@
+--- a/drivers/usb/typec/mux/fsa4480.c
++++ b/drivers/usb/typec/mux/fsa4480.c
+@@ -281,7 +281,7 @@ static int fsa4480_probe(struct i2c_client *client)
+ 
+ 	ret = regmap_read(fsa->regmap, FSA4480_DEVICE_ID, &val);
+ 	if (ret)
+-		return dev_err_probe(dev, -ENODEV, "FSA4480 not found\n");
++		return dev_err_probe(dev, -EPROBE_DEFER, "FSA4480 not found\n");
+ 
+ 	dev_dbg(dev, "Found FSA4480 v%lu.%lu (Vendor ID = %lu)\n",
+ 		FIELD_GET(FSA4480_DEVICE_ID_VERSION_ID, val),

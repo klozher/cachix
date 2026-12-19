@@ -8,7 +8,92 @@
         systemd-boot.enable = true;
     };
 
-    boot.kernelPackages = pkgs.linuxPackagesFor pkgs.linux-pipa;
+    ## use the latest kernel nixos supports, patched with the xiaomi pipa patches
+    ## (moved from packages/linux-pipa.nix; patches from postmarketOS pmaports,
+    ##  ./patches/ holds copies adapted for the current latest kernel 7.3:
+    ##  0001 keeps the upstream pipa.dts and the usb_1_qmpphy supply fix,
+    ##  0006 drops the dsc_slice_per_pkt usage removed upstream,
+    ##  pmaports 0005 is skipped entirely: DSC slice-per-packet is in 7.3)
+    boot.kernelPackages = pkgs.linuxPackages_latest;
+    boot.kernelPatches = [
+        {
+            name = "fsa4480-nodev-fix";
+            patch = ./patches/fsa4480-nodev-fix.patch;
+        }
+        {
+            name = "arm64-dts-qcom-sm8250-xiaomi-pipa";
+            patch = ./patches/0001-arm64-dts-qcom-sm8250-xiaomi-pipa-Add-device-tree-fo.patch;
+        }
+        {
+            name = "power-supply-qcom-pmic-fuel-gauge";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0002-power-supply-Add-driver-for-Qualcomm-PMIC-fuel-gauge.patch";
+            structuredExtraConfig = {
+                CHARGER_QCOM_SMB5 = lib.kernel.yes;
+                BATTERY_QCOM_FG = lib.kernel.module;
+            };
+        }
+        {
+            name = "input-nt36523-touchscreen";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0003-Input-Add-nt36523-touchscreen-driver.patch";
+            structuredExtraConfig = {
+                TOUCHSCREEN_NT36523_SPI = lib.kernel.module;
+                SPI_MT65XX = lib.kernel.no;
+            };
+        }
+        {
+            name = "drm-msm-dsi-sync-on-DSI0";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0004-drm-msm-dsi-change-sync-mode-to-sync-on-DSI0-rather-.patch";
+        }
+        {
+            name = "drm-panel-novatek-nt36532";
+            patch = ./patches/0006-drm-panel-Add-support-for-Novatek-NT36532-panel.patch;
+            structuredExtraConfig = {
+                DRM_PANEL_NOVATEK_NT36532 = lib.kernel.module;
+            };
+        }
+        {
+            name = "media-i2c-ov13b10-dt";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0007-drivers-media-i2c-ov13b10-add-device-tree-support-an.patch";
+        }
+        {
+            name = "asoc-sm8250-tertiary-tdm";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0008-ASoC-qcom-sm8250-add-tertiary-tdm-support.patch";
+        }
+        {
+            name = "asoc-codecs-aw88261-pipa-hacks";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0010-HACK-ASoC-codecs-aw88261-add-xiaomi-pipa-hacks.patch";
+        }
+        {
+            name = "asoc-q6afe-fix-clk-vote-response";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0011-FROMLIST-ASoC-qcom-qdsp6-q6afe-fix-clk-vote-response.patch";
+        }
+        {
+            name = "asoc-q6afe-pretend-AFE-vote";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0012-HACK-ASoC-qcom-qdsp6-q6afe-pretend-the-AFE-vote-didn.patch";
+        }
+        {
+            name = "input-keyboard-xiaomi-nanosic-803";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0013-Input-keyboard-add-Xiaomi-Nanosic-803-keyboard.patch";
+            structuredExtraConfig = {
+                KEYBOARD_XIAOMI_NANOSIC803 = lib.kernel.module;
+            };
+        }
+        {
+            name = "power-supply-nuvolta-rx1665-wireless-charger";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0016-power-supply-add-nuvolta-rx1665-wireless-charger.patch";
+            structuredExtraConfig = {
+                FUDA_1665 = lib.kernel.module;
+            };
+        }
+        {
+            name = "arm64-dts-pipa-restrict-charging-5V";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0017-arm64-dts-qcom-pipa-restrict-charging-to-5-V.patch";
+        }
+        {
+            name = "power-supply-pm8150b-float-voltage";
+            patch = "${pkgs.pmports}/device/testing/linux-xiaomi-pipa/0018-power-supply-qcom_pm8150b-correct-float-voltage-programming.patch";
+        }
+    ];
     hardware.deviceTree = {
         enable = true;
         name = "qcom/sm8250-xiaomi-pipa-csot.dtb";
@@ -75,7 +160,8 @@
             "qcom_wdt"
             "qcom_wled"
             "qcomsmempart"
-            "qcrypto"
+            # qcrypto removed: the QCE driver was marked BROKEN upstream in
+            # linux 7.3 (races with the secure world), so the module is gone
             #"ramoops"
             "rcpufreq_dt"
             "rtc_pm8xxx"
