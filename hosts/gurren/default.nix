@@ -21,9 +21,6 @@
             extraPackages = with pkgs; [ gamescope mangohud ];
             extraCompatPackages = with pkgs; [ proton-ge-bin ];
         };
-        clash-verge.enable = true;
-        clash-verge.tunMode = true;
-        clash-verge.serviceMode = true;
         virt-manager.enable = true;
     };
     services.scx-loader.enable = true;

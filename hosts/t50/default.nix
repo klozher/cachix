@@ -8,10 +8,5 @@
     klozher.neovim.enable = true;
 
     home-manager.users.sice = import ./home.nix;
-    programs = {
-        clash-verge.enable = true;
-        clash-verge.tunMode = true;
-        clash-verge.serviceMode = true;
-    };
 }
 

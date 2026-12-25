@@ -141,10 +141,6 @@ let
             system.dirs = [ "/etc/mihomo" ];
         }
         {
-            condition = osOptOn ["programs" "clash-verge"];
-            home.dirs = [".local/share/io.github.clash-verge-rev.clash-verge-rev"];
-        }
-        {
             condition = osOptOn ["services" "wivrn"];
             home.dirs = [".config/wivrn"];
         }
